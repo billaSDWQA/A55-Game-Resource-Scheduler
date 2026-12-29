@@ -8,7 +8,6 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -31,24 +30,20 @@ class GameMonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        startForeground(NOTIFICATION_ID, notification("正在辨識前景應用程式"))
+        startForeground(NOTIFICATION_ID, notification("全域 CPU/GPU 動態供給運作中"))
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("monitor_running", true).apply()
         handler.post(poll)
         telemetryExecutor.scheduleAtFixedRate({
             val snapshot = SystemTelemetry.read()
             val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val enabled = prefs.getBoolean("tuning_enabled", false)
-            val isGame = prefs.getBoolean("foreground_is_game", false)
-            val result = if (enabled && isGame) tuningEngine.apply(snapshot) else tuningEngine.restore()
+            // Global mode: foreground package and game category never gate tuning.
+            val result = if (enabled) tuningEngine.apply(snapshot) else tuningEngine.restore()
             val edit = prefs.edit()
                 .putString("telemetry_text", snapshot.display())
                 .putLong("telemetry_updated", System.currentTimeMillis())
-                .putString("tuning_status", when {
-                    !enabled -> "動態調度關閉"
-                    !isGame -> "等待前景遊戲"
-                    else -> result.message
-                })
-            if (enabled && isGame && !result.success) edit.putBoolean("tuning_enabled", false)
+                .putString("tuning_status", if (!enabled) "全域動態供給已關閉" else result.message)
+            if (enabled && !result.success) edit.putBoolean("tuning_enabled", false)
             edit.apply()
         }, 0, 2, TimeUnit.SECONDS)
     }
@@ -64,50 +59,43 @@ class GameMonitorService : Service() {
             if (event.timeStamp < eventTracker.lastEventTimestamp) continue
             when (event.eventType) {
                 UsageEvents.Event.MOVE_TO_FOREGROUND,
-                UsageEvents.Event.ACTIVITY_RESUMED -> {
-                    eventTracker.onForeground(event.packageName, event.timeStamp)
-                }
-                UsageEvents.Event.MOVE_TO_BACKGROUND -> {
-                    eventTracker.onBackground(event.packageName, event.timeStamp)
-                }
+                UsageEvents.Event.ACTIVITY_RESUMED -> eventTracker.onForeground(event.packageName, event.timeStamp)
+                UsageEvents.Event.MOVE_TO_BACKGROUND -> eventTracker.onBackground(event.packageName, event.timeStamp)
             }
         }
         val pkg = eventTracker.activePackage
-        val game = pkg?.let { packageName ->
+        val game = pkg?.let {
             try {
                 @Suppress("DEPRECATION")
-                val info = packageManager.getApplicationInfo(packageName, 0)
-                if (Build.VERSION.SDK_INT >= 26) GameCategory.isGame(info.category)
-                else false
+                val info = packageManager.getApplicationInfo(it, 0)
+                if (Build.VERSION.SDK_INT >= 26) GameCategory.isGame(info.category) else false
             } catch (_: Exception) { false }
         } ?: false
-
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("foreground_package", pkg)
             .putBoolean("foreground_is_game", game)
             .putLong("last_event_time", eventTracker.lastEventTimestamp)
             .apply()
         val label = when {
-            pkg == null -> "未偵測到前景應用程式"
-            game -> "遊戲：$pkg"
-            else -> "應用程式：$pkg"
+            pkg == null -> "全域供給中｜前景資訊未提供"
+            game -> "全域供給中｜遊戲：$pkg"
+            else -> "全域供給中｜前景：$pkg"
         }
-        val managerNotification = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        managerNotification.notify(NOTIFICATION_ID, notification(label))
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .notify(NOTIFICATION_ID, notification(label))
     }
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            val channel = NotificationChannel(CHANNEL_ID, "GRS 前景監控", NotificationManager.IMPORTANCE_LOW)
+            val channel = NotificationChannel(CHANNEL_ID, "GRS 全域資源監控", NotificationManager.IMPORTANCE_LOW)
             (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
         }
     }
 
     private fun notification(message: String): Notification {
         @Suppress("DEPRECATION")
-        val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID)
-                      else Notification.Builder(this)
-        return builder.setContentTitle("A55 Game Resource Scheduler")
+        val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID) else Notification.Builder(this)
+        return builder.setContentTitle("A55 Resource Scheduler")
             .setContentText(message)
             .setSmallIcon(android.R.drawable.ic_menu_info_details)
             .setOngoing(true)
