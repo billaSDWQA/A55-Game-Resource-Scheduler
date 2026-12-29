@@ -218,8 +218,8 @@ done
                 val cpus = readText(dir, "related_cpus")?.ifBlank { null }
                     ?: readText(dir, "affected_cpus")
                 out.append("CPUFREQ ").append(dir.name).append(' ').append(current).append(' ')
-                    .append(maximum ?: "").append(' ')
-                    .append(cpus?.trim()?.split(Regex("\\s+"))?.joinToString(",") ?: "").appendLine()
+                    .append(maximum?.toString() ?: "-").append(' ')
+                    .append(cpus?.trim()?.split(Regex("\\s+"))?.joinToString(",") ?: "-").appendLine()
             }
         } catch (_: Exception) { }
 
