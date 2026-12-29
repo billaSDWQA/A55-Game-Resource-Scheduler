@@ -33,7 +33,7 @@ A modified APK cannot retain Samsung's original signing identity. Re-signing wit
 
 ## Build
 
-The GitHub Actions workflow `.github/workflows/android-build.yml` builds `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. Build run #3 completed successfully and uploaded `grs-debug-apk`. The extracted APK is 820,077 bytes with SHA-256 `deaf06023347db174fef1a9673653155b4ad9628deb7cedeb1d255f515b30a21`. The artifact is retained for seven days. The APK ZIP contains AndroidManifest.xml and three DEX files. This confirms packaging, not physical-device behavior.
+The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. Run #16 passed and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `4da885afa26c26bafdac46deae74713b84b1e9004a0b9f3b5178b86e39760437`). The extracted APK is 830,093 bytes with SHA-256 `0bbbe0edd362ee468ec4323730abe5575b0689e7f79297272f3c914df3a1786c`; it contains AndroidManifest.xml and three DEX files. Artifact retention is seven days. This confirms tests/build/package steps, not physical-device behavior.
 
 ## Next milestones
 
@@ -45,7 +45,7 @@ The GitHub Actions workflow `.github/workflows/android-build.yml` builds `:app:a
 6. [x] Extract foreground event state tracking and add unit tests for event ordering, app switching, background events, and game category.
 7. [x] Add read-only CPU utilization and CPU/GPU sysfs telemetry probe with optional root read access.
 8. [ ] Validate Usage Access and telemetry values on the physical SM-A5560; confirm each reported node against live device reads.
-9. [ ] Compare CPU/GPU load against actual frequencies and report demand/frequency mismatch.
+9. [ ] Add per-cluster CPU load and maximum-frequency comparison; then report demand/frequency mismatch without assuming a node is writable.
 10. [ ] Design bounded, reversible tuning only after telemetry is validated; preserve Samsung thermal management.
 11. [ ] Inspect the exact owner-supplied GameTools APK separately; do not upload proprietary binaries to this public repository.
 
