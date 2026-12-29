@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+input/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.pem
+*.key
+*.p12
+*.pfx
