@@ -32,7 +32,7 @@ A modified APK cannot retain Samsung's original signing identity. Re-signing wit
 
 ## Build
 
-The GitHub Actions workflow `.github/workflows/android-build.yml` builds `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. The resulting debug APK is uploaded as the `grs-debug-apk` artifact for seven days.
+The GitHub Actions workflow `.github/workflows/android-build.yml` builds `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. Build run #3 completed successfully and uploaded `grs-debug-apk`. The extracted APK is 820,077 bytes with SHA-256 `deaf06023347db174fef1a9673653155b4ad9628deb7cedeb1d255f515b30a21`. The artifact is retained for seven days. The APK ZIP contains AndroidManifest.xml and three DEX files. This confirms packaging, not physical-device behavior.
 
 ## Next milestones
 
@@ -40,7 +40,7 @@ The GitHub Actions workflow `.github/workflows/android-build.yml` builds `:app:a
 2. [x] Metadata-only APK inspector and unit tests.
 3. [x] Foreground game monitor Android app skeleton.
 4. [x] Android CI build workflow.
-5. [ ] Confirm CI produces a valid debug APK.
+5. [x] CI successfully assembled the debug APK (run #3, commit `74f77a4`). Artifact ZIP SHA-256: `e57bea4fe43136ca3d99839f3b727a36100fc62cfef1d7566c98b8ec0efaab16`; extracted APK SHA-256: `deaf06023347db174fef1a9673653155b4ad9628deb7cedeb1d255f515b30a21`.
 6. [ ] Add tests for foreground event parsing and classification.
 7. [ ] Validate Usage Access behavior on the physical SM-A5560.
 8. [ ] Add read-only CPU/GPU telemetry only after runtime node discovery and permission checks.
