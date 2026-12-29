@@ -38,9 +38,9 @@ object SystemTelemetry {
 
     private var previousAggregate: Counters? = null
     private var previousCores: Map<Int, Counters> = emptyMap()
-    private var rootAttempted = false
 
     private const val ROOT_SCRIPT = """
+echo "ROOT_UID $(id -u)"
 emit_cpu() {
   awk '/^cpu[0-9]+ / { name=${'$'}1; total=0; for(i=2;i<=9 && i<=NF;i++) total+=${'$'}i; idle=${'$'}5+${'$'}6; print "CORESTAT " name " " total " " idle }' /proc/stat
 }
@@ -82,20 +82,9 @@ done
 
     fun read(): TelemetrySnapshot {
         val notes = mutableListOf<String>()
-        val ordinary = readUnprivileged()
-        val needsRoot = !ordinary.contains("CPUFREQ ") || !ordinary.contains("GPUFREQ ") ||
-            ordinary.lineSequence().filter { it.startsWith("CPUFREQ ") }.any {
-                val fields = it.split(Regex("\\s+"))
-                fields.size < 5 || fields.getOrNull(3) == "-" || fields.getOrNull(4) == "-"
-            } ||
-            ordinary.lineSequence().filter { it.startsWith("GPUFREQ ") }.any {
-                it.split(Regex("\\s+")).getOrNull(3) == "-"
-            }
-        val root = if (needsRoot && !rootAttempted) {
-            rootAttempted = true
-            runRootProbe()
-        } else null
-        val raw = root ?: ordinary
+        val rootResult = runRootProbe()
+        val raw = rootResult.first.orEmpty()
+        if (rootResult.first == null) notes += rootResult.second
 
         var aggregate: Counters? = null
         val cores = linkedMapOf<Int, Counters>()
@@ -151,9 +140,9 @@ done
             if (values.isEmpty()) null else name to values.average()
         }.toMap()
 
-        if (policies.isEmpty()) notes += "CPU policy 頻率節點不可讀。"
+        if (policies.isEmpty()) notes += "Root 模式下 CPU policy 頻率節點不可讀。"
         if (policies.values.any { it.cpus.isEmpty() }) notes += "部分 CPU policy 缺少 related_cpus/affected_cpus，無法可靠計算該 Cluster 負載。"
-        if (gpuCurrent == null) notes += "未找到可讀的 GPU devfreq 頻率節點。"
+        if (gpuCurrent == null) notes += "Root 模式下未找到可讀的 GPU devfreq 頻率節點。"
         if (gpuLoad == null) notes += "GPU 負載節點未公開或格式無法辨識。"
 
         policies.forEach { (name, policy) ->
@@ -173,7 +162,7 @@ done
             policies.mapValues { it.value.current },
             policies.mapNotNull { (key, value) -> value.maximum?.let { key to it } }.toMap(),
             gpuName, gpuCurrent, gpuMaximum, gpuLoad,
-            if (root != null) "Root 唯讀" else "一般 App / 可用節點",
+            rootResult.second,
             notes
         )
     }
@@ -184,13 +173,25 @@ done
         return if (t >= i && t >= 0 && i >= 0) Counters(t, i) else null
     }
 
-    private fun runRootProbe(): String? = try {
+    /** Every sample is collected as root; there is deliberately no unprivileged fallback. */
+    private fun runRootProbe(): Pair<String?, String> = try {
         val process = ProcessBuilder("su", "-c", ROOT_SCRIPT).redirectErrorStream(true).start()
-        if (!process.waitFor(1800, TimeUnit.MILLISECONDS)) {
+        if (!process.waitFor(15, TimeUnit.SECONDS)) {
             process.destroyForcibly()
-            null
-        } else if (process.exitValue() == 0) process.inputStream.bufferedReader().use { it.readText() } else null
-    } catch (_: Exception) { null }
+            null to "Root：等待授權或執行逾時"
+        } else {
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            if (process.exitValue() != 0) {
+                null to "Root：su 執行失敗（請檢查 KernelSU/Magisk 授權）"
+            } else if (!output.lineSequence().any { it.trim() == "ROOT_UID 0" }) {
+                null to "Root：命令未取得 UID 0，拒絕使用非 Root 讀值"
+            } else {
+                output to "Root UID 0（唯讀）"
+            }
+        }
+    } catch (_: Exception) {
+        null to "Root：找不到 su 或啟動失敗"
+    }
 
     private fun readUnprivileged(): String {
         val out = StringBuilder()
