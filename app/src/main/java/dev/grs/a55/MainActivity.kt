@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
+import android.widget.ScrollView
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -65,7 +66,9 @@ class MainActivity : Activity() {
             text = "重新檢查權限"
             setOnClickListener { refresh.run() }
         })
-        setContentView(root)
+        val scroll = ScrollView(this)
+        scroll.addView(root)
+        setContentView(scroll)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 20)
