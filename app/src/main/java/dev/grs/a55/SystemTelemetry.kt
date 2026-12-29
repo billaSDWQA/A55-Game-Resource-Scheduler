@@ -42,7 +42,7 @@ object SystemTelemetry {
 
     private const val ROOT_SCRIPT = """
 emit_cpu() {
-  awk '/^cpu[0-9]+ / { name=$1; total=0; for(i=2;i<=NF;i++) total+=$i; idle=$5+$6; print "CORESTAT " name " " total " " idle }' /proc/stat
+  awk '/^cpu[0-9]+ / { name=${'1; total=0; for(i=2;i<=NF;i++) total+=$i; idle=$5+$6; print "CORESTAT " name " " total " " idle }' /proc/stat
 }
 awk '/^cpu / { total=0; for(i=2;i<=NF;i++) total+=$i; idle=$5+$6; print "CPUSTAT " total " " idle; exit }' /proc/stat
 emit_cpu
@@ -71,6 +71,1015 @@ for d in /sys/class/devfreq/*; do
     if [ -r "$f" ]; then
       value=$(cat "$f" 2>/dev/null)
       [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}1; total=0; for(i=2;i<=NF;i++) total+=${'i; idle=$5+$6; print "CORESTAT " name " " total " " idle }' /proc/stat
+}
+awk '/^cpu / { total=0; for(i=2;i<=NF;i++) total+=$i; idle=$5+$6; print "CPUSTAT " total " " idle; exit }' /proc/stat
+emit_cpu
+for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
+  [ -r "$f" ] || continue
+  d=$(dirname "$f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}i; idle=${'5+$6; print "CORESTAT " name " " total " " idle }' /proc/stat
+}
+awk '/^cpu / { total=0; for(i=2;i<=NF;i++) total+=$i; idle=$5+$6; print "CPUSTAT " total " " idle; exit }' /proc/stat
+emit_cpu
+for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
+  [ -r "$f" ] || continue
+  d=$(dirname "$f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}5+${'6; print "CORESTAT " name " " total " " idle }' /proc/stat
+}
+awk '/^cpu / { total=0; for(i=2;i<=NF;i++) total+=$i; idle=$5+$6; print "CPUSTAT " total " " idle; exit }' /proc/stat
+emit_cpu
+for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
+  [ -r "$f" ] || continue
+  d=$(dirname "$f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}6; print "CORESTAT " name " " total " " idle }' /proc/stat
+}
+awk '/^cpu / { total=0; for(i=2;i<=NF;i++) total+=${'i; idle=$5+$6; print "CPUSTAT " total " " idle; exit }' /proc/stat
+emit_cpu
+for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
+  [ -r "$f" ] || continue
+  d=$(dirname "$f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}i; idle=${'5+$6; print "CPUSTAT " total " " idle; exit }' /proc/stat
+emit_cpu
+for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
+  [ -r "$f" ] || continue
+  d=$(dirname "$f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}5+${'6; print "CPUSTAT " total " " idle; exit }' /proc/stat
+emit_cpu
+for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
+  [ -r "$f" ] || continue
+  d=$(dirname "$f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}6; print "CPUSTAT " total " " idle; exit }' /proc/stat
+emit_cpu
+for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
+  [ -r "${'f" ] || continue
+  d=$(dirname "$f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}f" ] || continue
+  d=${'(dirname "$f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(dirname "${'f")
+  cur=$(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}f")
+  cur=${'(cat "$f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(cat "${'f" 2>/dev/null)
+  max=$(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}f" 2>/dev/null)
+  max=${'(cat "$d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(cat "${'d/scaling_max_freq" 2>/dev/null)
+  cpus=$(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/scaling_max_freq" 2>/dev/null)
+  cpus=${'(cat "$d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(cat "${'d/related_cpus" 2>/dev/null)
+  [ -n "$cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/related_cpus" 2>/dev/null)
+  [ -n "${'cpus" ] || cpus=$(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}cpus" ] || cpus=${'(cat "$d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(cat "${'d/affected_cpus" 2>/dev/null)
+  cpus=$(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/affected_cpus" 2>/dev/null)
+  cpus=${'(echo "$cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(echo "${'cpus" | tr ' ' ',')
+  echo "CPUFREQ $(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}cpus" | tr ' ' ',')
+  echo "CPUFREQ ${'(basename "$d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(basename "${'d") $cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d") ${'cur $max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}cur ${'max $cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}max ${'cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "$d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}cpus"
+done
+for d in /sys/class/devfreq/*; do
+  [ -d "${'d" ] || continue
+  n=$(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d" ] || continue
+  n=${'(cat "$d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(cat "${'d/name" 2>/dev/null)
+  [ -n "$n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/name" 2>/dev/null)
+  [ -n "${'n" ] || n=$(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}n" ] || n=${'(basename "$d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(basename "${'d")
+  n=$(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d")
+  n=${'(echo "$n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(echo "${'n" | tr ' ' '_')
+  cur=""
+  for f in "$d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}n" | tr ' ' '_')
+  cur=""
+  for f in "${'d/cur_freq" "$d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/cur_freq" "${'d/current_freq"; do
+    if [ -r "$f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/current_freq"; do
+    if [ -r "${'f" ]; then cur=$(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}f" ]; then cur=${'(cat "$f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(cat "${'f" 2>/dev/null); [ -n "$cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}f" 2>/dev/null); [ -n "${'cur" ] && break; fi
+  done
+  max=$(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}cur" ] && break; fi
+  done
+  max=${'(cat "$d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(cat "${'d/max_freq" 2>/dev/null)
+  [ -n "$cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/max_freq" 2>/dev/null)
+  [ -n "${'cur" ] && echo "GPUFREQ $n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}cur" ] && echo "GPUFREQ ${'n $cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}n ${'cur $max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}cur ${'max"
+  for f in "$d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}max"
+  for f in "${'d/gpu_busy" "$d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/gpu_busy" "${'d/busy" "$d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/busy" "${'d/utilization" "$d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/utilization" "${'d/gpu_busy_percentage" "$d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/gpu_busy_percentage" "${'d/load"; do
+    if [ -r "$f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}d/load"; do
+    if [ -r "${'f" ]; then
+      value=$(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}f" ]; then
+      value=${'(cat "$f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}(cat "${'f" 2>/dev/null)
+      [ -n "$value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}f" 2>/dev/null)
+      [ -n "${'value" ] && echo "GPULOAD $n $value"
+      break
+    fi
+  done
+done
+}value" ] && echo "GPULOAD ${'n $value"
+      break
+    fi
+  done
+done
+}n ${'value"
+      break
+    fi
+  done
+done
+}value"
       break
     fi
   done
