@@ -59,13 +59,63 @@ for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
   echo "CPUFREQ ${'$'}(basename "${'$'}d") ${'$'}cur ${'$'}max ${'$'}cpus"
 done
 # Read only the A55-verified Xclipse control interface.
-gpu_min=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
-if [ -n "$gpu_min" ]; then
-  gpu_dir=$(dirname "$gpu_min")
-  gpu_cur="$gpu_dir/gpu_clock"
-  gpu_max="$gpu_dir/gpu_max_clock"
-  [ -r "$gpu_cur" ] && [ -r "$gpu_max" ] && {
-    echo "GPUFREQ Xclipse_530 $(cat "$gpu_cur" 2>/dev/null) $(cat "$gpu_max" 2>/dev/null)"
+${'(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "@@gpu_min" ]; then
+  gpu_dir=@@(dirname "@@gpu_min")
+  gpu_cur="@@gpu_dir/gpu_clock"
+  gpu_max="@@gpu_dir/gpu_max_clock"
+  [ -r "@@gpu_cur" ] && [ -r "@@gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 @@(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "${'gpu_min" ]; then
+  gpu_dir=@@(dirname "@@gpu_min")
+  gpu_cur="@@gpu_dir/gpu_clock"
+  gpu_max="@@gpu_dir/gpu_max_clock"
+  [ -r "@@gpu_cur" ] && [ -r "@@gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 @@(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}gpu_min" ]; then
+  gpu_dir=${'(dirname "@@gpu_min")
+  gpu_cur="@@gpu_dir/gpu_clock"
+  gpu_max="@@gpu_dir/gpu_max_clock"
+  [ -r "@@gpu_cur" ] && [ -r "@@gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 @@(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}(dirname "${'gpu_min")
+  gpu_cur="@@gpu_dir/gpu_clock"
+  gpu_max="@@gpu_dir/gpu_max_clock"
+  [ -r "@@gpu_cur" ] && [ -r "@@gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 @@(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}gpu_min")
+  gpu_cur="${'gpu_dir/gpu_clock"
+  gpu_max="@@gpu_dir/gpu_max_clock"
+  [ -r "@@gpu_cur" ] && [ -r "@@gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 @@(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}gpu_dir/gpu_clock"
+  gpu_max="${'gpu_dir/gpu_max_clock"
+  [ -r "@@gpu_cur" ] && [ -r "@@gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 @@(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}gpu_dir/gpu_max_clock"
+  [ -r "${'gpu_cur" ] && [ -r "@@gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 @@(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}gpu_cur" ] && [ -r "${'gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 @@(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}gpu_max" ] && {
+    echo "GPUFREQ Xclipse_530 ${'(cat "@@gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}(cat "${'gpu_cur" 2>/dev/null) @@(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}gpu_cur" 2>/dev/null) ${'(cat "@@gpu_max" 2>/dev/null)"
+  }
+fi}(cat "${'gpu_max" 2>/dev/null)"
+  }
+fi}gpu_max" 2>/dev/null)"
   }
 fi
     """
