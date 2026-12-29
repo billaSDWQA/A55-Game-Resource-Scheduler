@@ -13,11 +13,14 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class GameMonitorService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var activePackage: String? = null
     private var lastEventTime = 0L
+    private val telemetryExecutor = Executors.newSingleThreadScheduledExecutor()
     private val poll = object : Runnable {
         override fun run() {
             readForegroundApp()
@@ -31,6 +34,13 @@ class GameMonitorService : Service() {
         startForeground(NOTIFICATION_ID, notification("正在辨識前景應用程式"))
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("monitor_running", true).apply()
         handler.post(poll)
+        telemetryExecutor.scheduleAtFixedRate({
+            val snapshot = SystemTelemetry.read()
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("telemetry_text", snapshot.display())
+                .putLong("telemetry_updated", System.currentTimeMillis())
+                .apply()
+        }, 0, 2, TimeUnit.SECONDS)
     }
 
     private fun readForegroundApp() {
@@ -98,6 +108,7 @@ class GameMonitorService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(poll)
+        telemetryExecutor.shutdownNow()
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean("monitor_running", false).apply()
         super.onDestroy()
