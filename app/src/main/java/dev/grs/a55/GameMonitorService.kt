@@ -18,8 +18,7 @@ import java.util.concurrent.TimeUnit
 
 class GameMonitorService : Service() {
     private val handler = Handler(Looper.getMainLooper())
-    private var activePackage: String? = null
-    private var lastEventTime = 0L
+    private val eventTracker = ForegroundEventTracker()
     private val telemetryExecutor = Executors.newSingleThreadScheduledExecutor()
     private val poll = object : Runnable {
         override fun run() {
@@ -45,31 +44,29 @@ class GameMonitorService : Service() {
 
     private fun readForegroundApp() {
         val now = System.currentTimeMillis()
-        val start = if (lastEventTime == 0L) now - 10 * 60_000L else (lastEventTime - 1000L).coerceAtLeast(now - 60_000L)
+        val start = if (eventTracker.lastEventTimestamp == 0L) now - 10 * 60_000L else (eventTracker.lastEventTimestamp - 1000L).coerceAtLeast(now - 60_000L)
         val manager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val events = manager.queryEvents(start, now)
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            if (event.timeStamp < lastEventTime) continue
+            if (event.timeStamp < eventTracker.lastEventTimestamp) continue
             when (event.eventType) {
                 UsageEvents.Event.MOVE_TO_FOREGROUND,
                 UsageEvents.Event.ACTIVITY_RESUMED -> {
-                    activePackage = event.packageName
-                    lastEventTime = event.timeStamp
+                    eventTracker.onForeground(event.packageName, event.timeStamp)
                 }
                 UsageEvents.Event.MOVE_TO_BACKGROUND -> {
-                    if (activePackage == event.packageName) activePackage = null
-                    lastEventTime = event.timeStamp
+                    eventTracker.onBackground(event.packageName, event.timeStamp)
                 }
             }
         }
-        val pkg = activePackage
+        val pkg = eventTracker.activePackage
         val game = pkg?.let { packageName ->
             try {
                 @Suppress("DEPRECATION")
                 val info = packageManager.getApplicationInfo(packageName, 0)
-                if (Build.VERSION.SDK_INT >= 26) info.category == ApplicationInfo.CATEGORY_GAME
+                if (Build.VERSION.SDK_INT >= 26) GameCategory.isGame(info.category)
                 else false
             } catch (_: Exception) { false }
         } ?: false
@@ -77,7 +74,7 @@ class GameMonitorService : Service() {
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("foreground_package", pkg)
             .putBoolean("foreground_is_game", game)
-            .putLong("last_event_time", lastEventTime)
+            .putLong("last_event_time", eventTracker.lastEventTimestamp)
             .apply()
         val label = when {
             pkg == null -> "未偵測到前景應用程式"
