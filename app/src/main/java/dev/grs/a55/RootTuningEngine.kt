@@ -24,7 +24,7 @@ internal class RootTuningEngine {
     private var gpuBaseline: Pair<Long, Long>? = null
     private var initialized = false
 
-    $Synchronized
+    @Synchronized
     fun apply(snapshot: TelemetrySnapshot): TuneResult {
         if (!initialized) {
             val capture = runRoot(CAPTURE_SCRIPT)
@@ -32,7 +32,6 @@ internal class RootTuningEngine {
             parseBaselines(capture.second)
             initialized = true
         }
-
         val commands = mutableListOf<String>()
         listOf("policy0", "policy4").forEach { policy ->
             cpuBaseline[policy]?.let { base ->
@@ -51,14 +50,11 @@ internal class RootTuningEngine {
         if (!result.first) return TuneResult(false, "Root 調頻寫入失敗：${result.second}")
         val failures = result.second.lineSequence().filter { it.startsWith("VERIFY_FAIL") }.toList()
         val verified = result.second.lineSequence().filter { it.startsWith("VERIFY_OK") }.toList()
-        return if (failures.isEmpty() && verified.isNotEmpty()) {
-            TuneResult(true, verified.joinToString("；"))
-        } else {
-            TuneResult(false, (failures + verified).joinToString("；").ifBlank { "沒有節點通過讀回驗證" })
-        }
+        return if (failures.isEmpty() && verified.isNotEmpty()) TuneResult(true, verified.joinToString("；"))
+        else TuneResult(false, (failures + verified).joinToString("；").ifBlank { "沒有節點通過讀回驗證" })
     }
 
-    $Synchronized
+    @Synchronized
     fun restore(): TuneResult {
         if (!initialized) return TuneResult(true, "尚未修改節點")
         val commands = mutableListOf<String>()
@@ -68,9 +64,8 @@ internal class RootTuningEngine {
         cpuBaseline.clear()
         gpuBaseline = null
         initialized = false
-        return if (result.first && !result.second.contains("VERIFY_FAIL")) {
-            TuneResult(true, "已還原啟動前最小頻率")
-        } else TuneResult(false, "還原未完全成功：${result.second}")
+        return if (result.first && !result.second.contains("VERIFY_FAIL")) TuneResult(true, "已還原啟動前最小頻率")
+        else TuneResult(false, "還原未完全成功：${result.second}")
     }
 
     private fun parseBaselines(output: String) {
@@ -106,50 +101,50 @@ internal class RootTuningEngine {
 
     private companion object {
         val CAPTURE_SCRIPT = """
-echo "ROOT_UID $(id -u)"
+echo "ROOT_UID %D%(id -u)"
 for p in policy0 policy4; do
- d="/sys/devices/system/cpu/cpufreq/$p"
- [ -r "$d/scaling_min_freq" ] && [ -r "$d/scaling_max_freq" ] || continue
- echo "CPU_BASE $p $($cat "$d/scaling_min_freq") $($cat "$d/scaling_max_freq")"
+ d="/sys/devices/system/cpu/cpufreq/%D%p"
+ [ -r "%D%d/scaling_min_freq" ] && [ -r "%D%d/scaling_max_freq" ] || continue
+ echo "CPU_BASE %D%p %D%(cat "%D%d/scaling_min_freq") %D%(cat "%D%d/scaling_max_freq")"
 done
-g=$($find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
-if [ -n "$g" ] && [ -r "$g" ]; then
- m="${g%gpu_min_clock}gpu_max_clock"
- [ -r "$m" ] && echo "GPU_BASE $($cat "$g") $($cat "$m")"
+g=%D%(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "%D%g" ] && [ -r "%D%g" ]; then
+ m="%D%{g%gpu_min_clock}gpu_max_clock"
+ [ -r "%D%m" ] && echo "GPU_BASE %D%(cat "%D%g") %D%(cat "%D%m")"
 fi
-""".trimIndent().replace("$", DOLLAR)
+""".trimIndent().replace("%D%", DOLLAR)
 
         val WRITE_HEADER = """
-uid=$(id -u)
-[ "$uid" = "0" ] || exit 41
-echo "ROOT_UID $uid"
+uid=%D%(id -u)
+[ "%D%uid" = "0" ] || exit 41
+echo "ROOT_UID %D%uid"
 write_cpu() {
- p="$1"; target="$2"; floor="$3"
- case "$p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
- f="/sys/devices/system/cpu/cpufreq/$p/scaling_min_freq"
- m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
- [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
- max=$(cat "$m")
- [ "$target" -ge "$floor" ] || target="$floor"
- [ "$target" -le "$max" ] || target="$max"
- echo "$target" > "$f"
- got=$(cat "$f")
- [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+ p="%D%1"; target="%D%2"; floor="%D%3"
+ case "%D%p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
+ f="/sys/devices/system/cpu/cpufreq/%D%p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/%D%p/scaling_max_freq"
+ [ -w "%D%f" ] && [ -r "%D%m" ] || { echo "VERIFY_FAIL %D%p unavailable"; return; }
+ max=%D%(cat "%D%m")
+ [ "%D%target" -ge "%D%floor" ] || target="%D%floor"
+ [ "%D%target" -le "%D%max" ] || target="%D%max"
+ echo "%D%target" > "%D%f"
+ got=%D%(cat "%D%f")
+ [ "%D%got" = "%D%target" ] && echo "VERIFY_OK %D%p=%D%got" || echo "VERIFY_FAIL %D%p expected=%D%target actual=%D%got"
 }
 write_gpu() {
- target="$1"; floor="$2"
- f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
- [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
- m="${f%gpu_min_clock}gpu_max_clock"
- [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
- max=$(cat "$m")
- [ "$target" -ge "$floor" ] || target="$floor"
- [ "$target" -le "$max" ] || target="$max"
- echo "$target" > "$f"
- got=$(cat "$f")
- [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+ target="%D%1"; floor="%D%2"
+ f=%D%(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "%D%f" ] && [ -w "%D%f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="%D%{f%gpu_min_clock}gpu_max_clock"
+ [ -r "%D%m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=%D%(cat "%D%m")
+ [ "%D%target" -ge "%D%floor" ] || target="%D%floor"
+ [ "%D%target" -le "%D%max" ] || target="%D%max"
+ echo "%D%target" > "%D%f"
+ got=%D%(cat "%D%f")
+ [ "%D%got" = "%D%target" ] && echo "VERIFY_OK gpu_min_clock=%D%got" || echo "VERIFY_FAIL gpu_min_clock expected=%D%target actual=%D%got"
 }
-""".trimIndent().replace("$", DOLLAR) + "\n"
+""".trimIndent().replace("%D%", DOLLAR) + "\n"
 
         const val DOLLAR = "$"
     }
