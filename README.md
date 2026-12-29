@@ -19,7 +19,7 @@ An Android companion app for foreground game classification and monitoring on Sa
 - Game detection depends on the app's Android category and usage events. Samsung-specific game classification is not yet integrated; false negatives are possible.
 - Read-only CPU aggregate and per-core counters are sampled every two seconds, then mapped to CPU policies using `related_cpus` / `affected_cpus`. Each policy's current and maximum frequencies are displayed together.
 - GPU devfreq current/maximum frequency and supported utilization formats are read where exposed. High-load/low-frequency conditions are flagged as diagnostic signals, not proof of a scheduler fault.
-- Root is requested at most once only when ordinary app access cannot read required policy/device metadata. No sysfs writes are performed.
+- All hardware telemetry is now collected through `su -c`; the output must explicitly confirm UID 0 or it is rejected. There is no unprivileged telemetry fallback. Root authorization is managed by KernelSU/Magisk. No sysfs writes are performed.
 - GPU load availability depends on the kernel exposing a recognized read-only utilization node; missing nodes are reported rather than guessed.
 - The app has not yet been verified on a physical SM-A5560. CI build success is not device-test success.
 
@@ -35,7 +35,7 @@ A modified APK cannot retain Samsung's original signing identity. Re-signing wit
 
 ## Build
 
-The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. GRS v0.3.0 build run #37 passed and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `3c86913b7711122d8a38cb12e1b2b7d7198540d7b1acd084a799fe7cc226be91`). The extracted APK is 840,117 bytes with SHA-256 `d0e981b5b5ef24770779f768a15a6cf08f0d19e7736309e64217f3fc6eec05d1`; APK ZIP integrity check passed. Artifact retention is seven days. CI success confirms unit tests, compilation, and packaging—not physical-device behavior.
+The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. GRS v0.3.1 build run #37 passed and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `3c86913b7711122d8a38cb12e1b2b7d7198540d7b1acd084a799fe7cc226be91`). The extracted APK is 840,117 bytes with SHA-256 `d0e981b5b5ef24770779f768a15a6cf08f0d19e7736309e64217f3fc6eec05d1`; APK ZIP integrity check passed. Artifact retention is seven days. CI success confirms unit tests, compilation, and packaging—not physical-device behavior.
 
 ## Next milestones
 
