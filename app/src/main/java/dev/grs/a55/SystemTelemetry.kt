@@ -1089,7 +1089,7 @@ done
     fun read(): TelemetrySnapshot {
         val notes = mutableListOf<String>()
         val ordinary = readUnprivileged()
-        val needsRoot = !ordinary.contains("CPUFREQ ") || !ordinary.contains("GPUFREQ ")
+        val needsRoot = !ordinary.contains("CPUFREQ ") || !ordinary.contains("GPUFREQ ") || ordinary.lineSequence().filter { it.startsWith("CPUFREQ ") }.any { it.split(Regex("\\s+")).size < 5 }
         val root = if (needsRoot && !rootAttempted) {
             rootAttempted = true
             runRootProbe()
@@ -1117,7 +1117,7 @@ done
                     val current = p[2].toLongOrNull()
                     if (current != null && current > 0) {
                         val maximum = p.getOrNull(3)?.toLongOrNull()?.takeIf { it > 0 }
-                        val cpus = p.getOrNull(4)?.split(",")?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()
+                        val cpus = parseCpuList(p.getOrNull(4).orEmpty())
                         policies[p[1]] = Policy(current, maximum, cpus)
                     }
                 }
@@ -1176,6 +1176,15 @@ done
             notes
         )
     }
+
+    private fun parseCpuList(raw: String): Set<Int> = raw.split(",").flatMap { token ->
+        val parts = token.split("-")
+        if (parts.size == 2) {
+            val first = parts[0].toIntOrNull()
+            val last = parts[1].toIntOrNull()
+            if (first != null && last != null && last >= first && last - first <= 255) (first..last).toList() else emptyList()
+        } else listOfNotNull(token.toIntOrNull())
+    }.toSet()
 
     private fun counters(total: String, idle: String): Counters? {
         val t = total.toLongOrNull() ?: return null
