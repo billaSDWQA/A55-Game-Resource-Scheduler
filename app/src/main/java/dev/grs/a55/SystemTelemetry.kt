@@ -111,7 +111,7 @@ done
                     val current = p[2].toLongOrNull()
                     if (current != null && current > 0) {
                         val maximum = p.getOrNull(3)?.toLongOrNull()?.takeIf { it > 0 }
-                        val cpus = parseCpuList(p.getOrNull(4).orEmpty())
+                        val cpus = TelemetryMath.parseCpuList(p.getOrNull(4).orEmpty())
                         policies[p[1]] = Policy(current, maximum, cpus)
                     }
                 }
@@ -170,15 +170,6 @@ done
             notes
         )
     }
-
-    private fun parseCpuList(raw: String): Set<Int> = raw.split(",").flatMap { token ->
-        val parts = token.split("-")
-        if (parts.size == 2) {
-            val first = parts[0].toIntOrNull()
-            val last = parts[1].toIntOrNull()
-            if (first != null && last != null && last >= first && last - first <= 255) (first..last).toList() else emptyList()
-        } else listOfNotNull(token.toIntOrNull())
-    }.toSet()
 
     private fun counters(total: String, idle: String): Counters? {
         val t = total.toLongOrNull() ?: return null
@@ -245,6 +236,15 @@ done
 }
 
 internal object TelemetryMath {
+    fun parseCpuList(raw: String): Set<Int> = raw.split(",").flatMap { token ->
+        val parts = token.split("-")
+        if (parts.size == 2) {
+            val first = parts[0].toIntOrNull()
+            val last = parts[1].toIntOrNull()
+            if (first != null && last != null && last >= first && last - first <= 255) (first..last).toList() else emptyList()
+        } else listOfNotNull(token.toIntOrNull())
+    }.toSet()
+
     fun deltaPercent(total: Long, idle: Long, oldTotal: Long?, oldIdle: Long?): Double? {
         if (oldTotal == null || oldIdle == null) return null
         val totalDelta = total - oldTotal
