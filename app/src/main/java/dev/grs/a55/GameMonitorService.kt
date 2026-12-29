@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit
 class GameMonitorService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private val eventTracker = ForegroundEventTracker()
+    private val tuningEngine = RootTuningEngine()
     private val telemetryExecutor = Executors.newSingleThreadScheduledExecutor()
     private val poll = object : Runnable {
         override fun run() {
@@ -35,10 +36,20 @@ class GameMonitorService : Service() {
         handler.post(poll)
         telemetryExecutor.scheduleAtFixedRate({
             val snapshot = SystemTelemetry.read()
-            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val enabled = prefs.getBoolean("tuning_enabled", false)
+            val isGame = prefs.getBoolean("foreground_is_game", false)
+            val result = if (enabled && isGame) tuningEngine.apply(snapshot) else tuningEngine.restore()
+            val edit = prefs.edit()
                 .putString("telemetry_text", snapshot.display())
                 .putLong("telemetry_updated", System.currentTimeMillis())
-                .apply()
+                .putString("tuning_status", when {
+                    !enabled -> "動態調度關閉"
+                    !isGame -> "等待前景遊戲"
+                    else -> result.message
+                })
+            if (enabled && isGame && !result.success) edit.putBoolean("tuning_enabled", false)
+            edit.apply()
         }, 0, 2, TimeUnit.SECONDS)
     }
 
@@ -105,9 +116,10 @@ class GameMonitorService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(poll)
-        telemetryExecutor.shutdownNow()
+        telemetryExecutor.execute { tuningEngine.restore() }
+        telemetryExecutor.shutdown()
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean("monitor_running", false).apply()
+            .putBoolean("monitor_running", false).putBoolean("tuning_enabled", false).apply()
         super.onDestroy()
     }
 
