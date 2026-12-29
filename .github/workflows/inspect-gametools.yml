@@ -41,6 +41,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y apktool
+      - name: Require private repository before handling proprietary APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)
+          if [ "$visibility" != "private" ]; then
+            echo "Refusing to process proprietary Samsung APK from a non-private repository."
+            exit 2
+          fi
       - name: Download owner-provided private release asset
         env:
           GH_TOKEN: ${{ github.token }}
