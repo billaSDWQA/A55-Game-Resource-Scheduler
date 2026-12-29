@@ -117,7 +117,7 @@ internal class RootTuningEngine {
 
     private companion object {
         val CAPTURE_SCRIPT = """
-echo "ROOT_UID $(id -u)"
+echo "ROOT_UID ${'(id -u)"
 for p in policy0 policy4; do
  d="/sys/devices/system/cpu/cpufreq/$p"
  [ -r "$d/scaling_min_freq" ] && [ -r "$d/scaling_max_freq" ] || continue
@@ -128,11 +128,137 @@ if [ -n "$g" ] && [ -r "$g" ]; then
  m="${g%gpu_min_clock}gpu_max_clock"
  [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
 fi
+}(id -u)"
+for p in policy0 policy4; do
+ d="/sys/devices/system/cpu/cpufreq/${'p"
+ [ -r "$d/scaling_min_freq" ] && [ -r "$d/scaling_max_freq" ] || continue
+ echo "CPU_BASE $p $(cat "$d/scaling_min_freq") $(cat "$d/scaling_max_freq")"
+done
+g=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}p"
+ [ -r "${'d/scaling_min_freq" ] && [ -r "$d/scaling_max_freq" ] || continue
+ echo "CPU_BASE $p $(cat "$d/scaling_min_freq") $(cat "$d/scaling_max_freq")"
+done
+g=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}d/scaling_min_freq" ] && [ -r "${'d/scaling_max_freq" ] || continue
+ echo "CPU_BASE $p $(cat "$d/scaling_min_freq") $(cat "$d/scaling_max_freq")"
+done
+g=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}d/scaling_max_freq" ] || continue
+ echo "CPU_BASE ${'p $(cat "$d/scaling_min_freq") $(cat "$d/scaling_max_freq")"
+done
+g=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}p ${'(cat "$d/scaling_min_freq") $(cat "$d/scaling_max_freq")"
+done
+g=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}(cat "${'d/scaling_min_freq") $(cat "$d/scaling_max_freq")"
+done
+g=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}d/scaling_min_freq") ${'(cat "$d/scaling_max_freq")"
+done
+g=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}(cat "${'d/scaling_max_freq")"
+done
+g=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}d/scaling_max_freq")"
+done
+g=${'(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "$g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+if [ -n "${'g" ] && [ -r "$g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}g" ] && [ -r "${'g" ]; then
+ m="${g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}g" ]; then
+ m="${'{g%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}{g%gpu_min_clock}gpu_max_clock"
+ [ -r "${'m" ] && echo "GPU_BASE $(cat "$g") $(cat "$m")"
+fi
+}m" ] && echo "GPU_BASE ${'(cat "$g") $(cat "$m")"
+fi
+}(cat "${'g") $(cat "$m")"
+fi
+}g") ${'(cat "$m")"
+fi
+}(cat "${'m")"
+fi
+}m")"
+fi
 """.trimIndent()
 
         val WRITE_HEADER = """
-uid=$(id -u)
+uid=${'(id -u)
 [ "$uid" = "0" ] || exit 41
+echo "ROOT_UID $uid"
+write_cpu() {
+ p="$1"; target="$2"; floor="$3"
+ case "$p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
+ f="/sys/devices/system/cpu/cpufreq/$p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
+ [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}(id -u)
+[ "${'uid" = "0" ] || exit 41
 echo "ROOT_UID $uid"
 write_cpu() {
  p="$1"; target="$2"; floor="$3"
@@ -159,6 +285,787 @@ write_gpu() {
  echo "$target" > "$f"
  got=$(cat "$f")
  [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}uid" = "0" ] || exit 41
+echo "ROOT_UID ${'uid"
+write_cpu() {
+ p="$1"; target="$2"; floor="$3"
+ case "$p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
+ f="/sys/devices/system/cpu/cpufreq/$p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
+ [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}uid"
+write_cpu() {
+ p="${'1"; target="$2"; floor="$3"
+ case "$p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
+ f="/sys/devices/system/cpu/cpufreq/$p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
+ [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}1"; target="${'2"; floor="$3"
+ case "$p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
+ f="/sys/devices/system/cpu/cpufreq/$p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
+ [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}2"; floor="${'3"
+ case "$p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
+ f="/sys/devices/system/cpu/cpufreq/$p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
+ [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}3"
+ case "${'p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
+ f="/sys/devices/system/cpu/cpufreq/$p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
+ [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
+ f="/sys/devices/system/cpu/cpufreq/${'p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
+ [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}p/scaling_min_freq"
+ m="/sys/devices/system/cpu/cpufreq/${'p/scaling_max_freq"
+ [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}p/scaling_max_freq"
+ [ -w "${'f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f" ] && [ -r "${'m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}m" ] || { echo "VERIFY_FAIL ${'p unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}p unavailable"; return; }
+ max=${'(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}(cat "${'m"); old=$(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}m"); old=${'(cat "$f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}(cat "${'f")
+ [ "$target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f")
+ [ "${'target" -ge "$floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target" -ge "${'floor" ] || target="$floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}floor" ] || target="${'floor"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}floor"
+ [ "${'target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target" -le "${'max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}max" ] || target="${'max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}max"
+ echo "${'target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target" > "${'f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f"
+ got=${'(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}(cat "${'f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f")
+ [ "${'got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}got" = "${'target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target" ] && echo "VERIFY_OK ${'p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}p=${'got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}got" || echo "VERIFY_FAIL ${'p expected=$target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}p expected=${'target actual=$got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target actual=${'got"
+}
+write_gpu() {
+ target="$1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}got"
+}
+write_gpu() {
+ target="${'1"; floor="$2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}1"; floor="${'2"
+ f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}2"
+ f=${'(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
+ [ -n "${'f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f" ] && [ -w "${'f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
+ m="${'{f%gpu_min_clock}gpu_max_clock"
+ [ -r "$m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}{f%gpu_min_clock}gpu_max_clock"
+ [ -r "${'m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=$(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}m" ] || { echo "VERIFY_FAIL gpu_max_clock unavailable"; return; }
+ max=${'(cat "$m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}(cat "${'m"); old=$(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}m"); old=${'(cat "$f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}(cat "${'f")
+ [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f")
+ [ "${'target" -ge "$old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target" -ge "${'old" ] || target="$old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}old" ] || target="${'old"
+ [ "$target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}old"
+ [ "${'target" -le "$max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target" -le "${'max" ] || target="$max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}max" ] || target="${'max"
+ echo "$target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}max"
+ echo "${'target" > "$f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target" > "${'f"
+ got=$(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f"
+ got=${'(cat "$f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}(cat "${'f")
+ [ "$got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}f")
+ [ "${'got" = "$target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}got" = "${'target" ] && echo "VERIFY_OK gpu_min_clock=$got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}target" ] && echo "VERIFY_OK gpu_min_clock=${'got" || echo "VERIFY_FAIL gpu_min_clock expected=$target actual=$got"
+}
+}got" || echo "VERIFY_FAIL gpu_min_clock expected=${'target actual=$got"
+}
+}target actual=${'got"
+}
+}got"
 }
 """.trimIndent() + "\n"
     }
