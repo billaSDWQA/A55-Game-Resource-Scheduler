@@ -42,6 +42,16 @@ class InspectionUnitTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Adler-32"):
             mod.inspect_dex(bytes(data), "classes.dex")
 
+    def test_aapt_metadata_extracts_version(self):
+        output = "package: name='com.samsung.android.game.gametools' versionCode='70001000' versionName='7.0.01.0'\\n"
+        meta = mod.parse_package_metadata(output, mod.EXPECTED_PACKAGE)
+        self.assertEqual(meta["version_code"], "70001000")
+        self.assertEqual(meta["version_name"], "7.0.01.0")
+
+    def test_aapt_metadata_rejects_wrong_package(self):
+        with self.assertRaisesRegex(RuntimeError, "Unexpected package"):
+            mod.parse_package_metadata("package: name='other.app' versionCode='1'\\n", mod.EXPECTED_PACKAGE)
+
     def test_wrong_dex_magic_fails_closed(self):
         with self.assertRaisesRegex(RuntimeError, "invalid DEX"):
             mod.inspect_dex(b"not a dex", "classes.dex")
