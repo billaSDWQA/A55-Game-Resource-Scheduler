@@ -5,6 +5,14 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class TelemetryMathTest {
+    @Test fun parsesCpuListRanges() {
+        assertEquals(setOf(0, 1, 2, 4, 5), TelemetryMath.parseCpuList("0-2,4-5"))
+    }
+
+    @Test fun ignoresMalformedCpuListEntries() {
+        assertEquals(setOf(0, 2), TelemetryMath.parseCpuList("0,bad,2"))
+    }
+
     @Test fun computesBusyPercentFromCounterDelta() {
         assertEquals(75.0, TelemetryMath.deltaPercent(200, 50, 100, 25)!!, 0.001)
     }
