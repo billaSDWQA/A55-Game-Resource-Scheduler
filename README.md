@@ -17,7 +17,8 @@ An Android companion app for foreground game classification and monitoring on Sa
 - This first app build is a **monitor**, not a CPU/GPU tuner. It does not write sysfs nodes, change governors, force clocks, or claim to boost game performance.
 - Android Usage Access must be granted manually in system settings.
 - Game detection depends on the app's Android category and usage events. Samsung-specific game classification is not yet integrated; false negatives are possible.
-- CPU/GPU utilization and actual frequencies are not yet collected by this app.
+- Read-only CPU utilization, CPU policy frequencies, and discovered devfreq GPU frequency/load are now sampled every two seconds. Root is requested at most once if ordinary app access cannot read the required nodes. No sysfs writes are performed.
+- GPU load availability depends on the kernel exposing a recognized read-only utilization node; missing nodes are reported rather than guessed.
 - The app has not yet been verified on a physical SM-A5560. CI build success is not device-test success.
 
 ## Safety boundary
@@ -40,12 +41,13 @@ The GitHub Actions workflow `.github/workflows/android-build.yml` builds `:app:a
 2. [x] Metadata-only APK inspector and unit tests.
 3. [x] Foreground game monitor Android app skeleton.
 4. [x] Android CI build workflow.
-5. [x] CI successfully assembled the debug APK (run #3, commit `74f77a4`). Artifact ZIP SHA-256: `e57bea4fe43136ca3d99839f3b727a36100fc62cfef1d7566c98b8ec0efaab16`; extracted APK SHA-256: `deaf06023347db174fef1a9673653155b4ad9628deb7cedeb1d255f515b30a21`.
-6. [ ] Add tests for foreground event parsing and classification.
-7. [ ] Validate Usage Access behavior on the physical SM-A5560.
-8. [ ] Add read-only CPU/GPU telemetry only after runtime node discovery and permission checks.
-9. [ ] Consider bounded, reversible tuning only where a supported and verified control interface exists.
-10. [ ] Inspect the exact owner-supplied GameTools APK separately; do not upload proprietary binaries to this public repository.
+5. [x] CI successfully assembled the initial debug APK (run #3, commit `74f77a4`).
+6. [x] Extract foreground event state tracking and add unit tests for event ordering, app switching, background events, and game category.
+7. [x] Add read-only CPU utilization and CPU/GPU sysfs telemetry probe with optional root read access.
+8. [ ] Validate Usage Access and telemetry values on the physical SM-A5560; confirm each reported node against live device reads.
+9. [ ] Compare CPU/GPU load against actual frequencies and report demand/frequency mismatch.
+10. [ ] Design bounded, reversible tuning only after telemetry is validated; preserve Samsung thermal management.
+11. [ ] Inspect the exact owner-supplied GameTools APK separately; do not upload proprietary binaries to this public repository.
 
 ## Proprietary APK handling
 
