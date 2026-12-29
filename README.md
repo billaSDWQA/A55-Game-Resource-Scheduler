@@ -17,7 +17,9 @@ An Android companion app for foreground game classification and monitoring on Sa
 - This first app build is a **monitor**, not a CPU/GPU tuner. It does not write sysfs nodes, change governors, force clocks, or claim to boost game performance.
 - Android Usage Access must be granted manually in system settings.
 - Game detection depends on the app's Android category and usage events. Samsung-specific game classification is not yet integrated; false negatives are possible.
-- Read-only CPU utilization, CPU policy frequencies, and discovered devfreq GPU frequency/load are now sampled every two seconds. Root is requested at most once if ordinary app access cannot read the required nodes. No sysfs writes are performed.
+- Read-only CPU aggregate and per-core counters are sampled every two seconds, then mapped to CPU policies using `related_cpus` / `affected_cpus`. Each policy's current and maximum frequencies are displayed together.
+- GPU devfreq current/maximum frequency and supported utilization formats are read where exposed. High-load/low-frequency conditions are flagged as diagnostic signals, not proof of a scheduler fault.
+- Root is requested at most once only when ordinary app access cannot read required policy/device metadata. No sysfs writes are performed.
 - GPU load availability depends on the kernel exposing a recognized read-only utilization node; missing nodes are reported rather than guessed.
 - The app has not yet been verified on a physical SM-A5560. CI build success is not device-test success.
 
@@ -44,8 +46,10 @@ The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebu
 5. [x] CI successfully assembled the initial debug APK (run #3, commit `74f77a4`).
 6. [x] Extract foreground event state tracking and add unit tests for event ordering, app switching, background events, and game category.
 7. [x] Add read-only CPU utilization and CPU/GPU sysfs telemetry probe with optional root read access.
-8. [ ] Validate Usage Access and telemetry values on the physical SM-A5560; confirm each reported node against live device reads.
-9. [ ] Add per-cluster CPU load and maximum-frequency comparison; then report demand/frequency mismatch without assuming a node is writable.
+8. [x] Add per-cluster CPU load mapping and compare current frequency with the discovered maximum.
+9. [x] Add bounded high-load/low-frequency diagnostic flags and unit tests for counter math, GPU load formats, and CPU-list parsing.
+10. [ ] Validate Usage Access and every telemetry node on the physical SM-A5560 under idle, game, and thermal load.
+11. [ ] Design bounded, reversible tuning only after physical telemetry is validated; preserve Samsung thermal management.
 10. [ ] Design bounded, reversible tuning only after telemetry is validated; preserve Samsung thermal management.
 11. [ ] Inspect the exact owner-supplied GameTools APK separately; do not upload proprietary binaries to this public repository.
 
