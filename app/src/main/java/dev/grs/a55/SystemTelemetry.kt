@@ -30,26 +30,26 @@ object SystemTelemetry {
 
     private const val ROOT_SCRIPT = """
 if [ -r /proc/stat ]; then
-  awk '/^cpu / {idle=\$5+\$6; total=0; for(i=2;i<=NF;i++) total+=\$i; print "CPUSTAT " total " " idle; exit}' /proc/stat
+  awk '/^cpu / {idle=${'$'}5+${'$'}6; total=0; for(i=2;i<=NF;i++) total+=${'$'}i; print "CPUSTAT " total " " idle; exit}' /proc/stat
 fi
 for f in /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; do
-  [ -r "\$f" ] || continue
-  v=\$(cat "\$f" 2>/dev/null) || continue
-  echo "CPUFREQ \$(basename "\$(dirname "\$f")") \$v"
+  [ -r "${'$'}f" ] || continue
+  v=${'$'}(cat "${'$'}f" 2>/dev/null) || continue
+  echo "CPUFREQ ${'$'}(basename "${'$'}(dirname "${'$'}f")") ${'$'}v"
 done
 for d in /sys/class/devfreq/*; do
-  [ -d "\$d" ] || continue
-  n=\$(cat "\$d/name" 2>/dev/null)
-  [ -n "\$n" ] || n=\$(basename "\$d")
+  [ -d "${'$'}d" ] || continue
+  n=${'$'}(cat "${'$'}d/name" 2>/dev/null)
+  [ -n "${'$'}n" ] || n=${'$'}(basename "${'$'}d")
   c=""
-  for f in "\$d/cur_freq" "\$d/current_freq"; do
-    if [ -r "\$f" ]; then c=\$(cat "\$f" 2>/dev/null); [ -n "\$c" ] && break; fi
+  for f in "${'$'}d/cur_freq" "${'$'}d/current_freq"; do
+    if [ -r "${'$'}f" ]; then c=${'$'}(cat "${'$'}f" 2>/dev/null); [ -n "${'$'}c" ] && break; fi
   done
-  [ -n "\$c" ] && echo "GPUFREQ \$n \$c"
-  for f in "\$d/load" "\$d/gpu_busy" "\$d/busy" "\$d/utilization" "\$d/gpu_busy_percentage"; do
-    if [ -r "\$f" ]; then
-      v=\$(cat "\$f" 2>/dev/null)
-      [ -n "\$v" ] && echo "GPULOAD \$n \$v"
+  [ -n "${'$'}c" ] && echo "GPUFREQ ${'$'}n ${'$'}c"
+  for f in "${'$'}d/load" "${'$'}d/gpu_busy" "${'$'}d/busy" "${'$'}d/utilization" "${'$'}d/gpu_busy_percentage"; do
+    if [ -r "${'$'}f" ]; then
+      v=${'$'}(cat "${'$'}f" 2>/dev/null)
+      [ -n "${'$'}v" ] && echo "GPULOAD ${'$'}n ${'$'}v"
       break
     fi
   done
