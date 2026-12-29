@@ -36,7 +36,7 @@ A modified APK cannot retain Samsung's original signing identity. Re-signing wit
 
 ## Build
 
-The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. GRS v0.4.0 build is pending CI verification; prior v0.3.1 build run #42 passed (`:app:testDebugUnitTest` and `:app:assembleDebug`) and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `f807b2d88480f2717fc17755d5bc1ba98cbde20a4d4d1f51cc86305ac7f38bae`). The extracted APK is 839,677 bytes with SHA-256 `14e4beacdd3f0885f3f668e03d70bb56b54ef5ad4b258a529d1b508de4a6a621`; APK ZIP integrity check passed. Artifact retention is seven days. CI success confirms unit tests, compilation, and packaging—not physical-device behavior.
+The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. GRS v0.4.0 build run #54 passed (`:app:testDebugUnitTest` and `:app:assembleDebug`); artifact ZIP SHA-256 `9ca095b249ec3b73518a7ebe09497f3d6cc33b92a26eb963dea3ac11d54d8448`. Extracted APK is 845,673 bytes, SHA-256 `27f507dc5679b314d97a54588518c2b37113d03cd075c5e95880325a1ec8a2c8`; APK ZIP integrity check passed. Prior v0.3.1 build run #42 passed (`:app:testDebugUnitTest` and `:app:assembleDebug`) and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `f807b2d88480f2717fc17755d5bc1ba98cbde20a4d4d1f51cc86305ac7f38bae`). The extracted APK is 839,677 bytes with SHA-256 `14e4beacdd3f0885f3f668e03d70bb56b54ef5ad4b258a529d1b508de4a6a621`; APK ZIP integrity check passed. Artifact retention is seven days. CI success confirms unit tests, compilation, and packaging—not physical-device behavior.
 
 ## Next milestones
 
@@ -46,7 +46,7 @@ The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebu
 4. [x] Reversible load-based CPU policy0/policy4 and GPU minimum-frequency controller.
 5. [x] Explicit UI enable/disable control, per-write readback verification, and startup-baseline restore path.
 6. [x] Unit tests for load-band decisions.
-7. [ ] Verify GRS 0.4.0 CI compilation, tests, and APK packaging.
+7. [x] Verify GRS 0.4.0 CI compilation, tests, and APK packaging (run #54).
 8. [ ] Verify Root node discovery, writes, and restoration on physical SM-A5560.
 9. [ ] Add thermal-state-aware controller thresholds after reading actual A55 thermal zones.
 10. [ ] Evaluate Samsung game classification and safe system-resource arbitration; do not assume changing nice/cgroups is supported.
