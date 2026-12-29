@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Metadata-only APK inspection. Never modifies or installs the input APK."""
 from __future__ import annotations
-import argparse, hashlib, json, shutil, subprocess, sys, zipfile
+import argparse, hashlib, json, shutil, subprocess, sys, zipfile, zlib
 from pathlib import Path
 
 EXPECTED_PACKAGE = "com.samsung.android.game.gametools"
-REPORT_SCHEMA = 1
+REPORT_SCHEMA = 2
 
 def run(args: list[str]) -> str:
     p = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -19,6 +19,26 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: f.read(1024 * 1024), b""):
             h.update(block)
     return h.hexdigest()
+
+def inspect_dex(data: bytes, name: str) -> dict:
+    if len(data) < 112 or data[:4] != b"dex\n" or data[7:8] != b"\0":
+        raise RuntimeError(f"{name}: invalid DEX magic/header")
+    version = data[4:7].decode("ascii", errors="strict")
+    if not version.isdigit() or not (35 <= int(version) <= 41):
+        raise RuntimeError(f"{name}: unsupported DEX version {version!r}")
+    file_size = int.from_bytes(data[32:36], "little")
+    header_size = int.from_bytes(data[36:40], "little")
+    endian_tag = int.from_bytes(data[40:44], "little")
+    if file_size != len(data) or header_size != 112 or endian_tag != 0x12345678:
+        raise RuntimeError(f"{name}: inconsistent DEX header fields")
+    expected_sig = hashlib.sha1(data[32:]).digest()
+    expected_checksum = zlib.adler32(data[12:]) & 0xffffffff
+    if data[12:32] != expected_sig:
+        raise RuntimeError(f"{name}: DEX SHA-1 signature mismatch")
+    if int.from_bytes(data[8:12], "little") != expected_checksum:
+        raise RuntimeError(f"{name}: DEX Adler-32 checksum mismatch")
+    return {"name": name, "version": version, "size_bytes": len(data),
+            "header_size": header_size, "integrity": "valid"}
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -39,22 +59,26 @@ def main() -> int:
         raise RuntimeError("SHA-256 mismatch: refusing to inspect an unapproved APK")
 
     with zipfile.ZipFile(apk) as zf:
-        names = zf.namelist()
+        entries = zf.infolist()
+        names = [entry.filename for entry in entries]
+        if len(names) != len(set(names)):
+            raise RuntimeError("APK contains duplicate ZIP entries")
+        bad_entry = zf.testzip()
+        if bad_entry:
+            raise RuntimeError(f"Corrupt ZIP entry: {bad_entry}")
         if "AndroidManifest.xml" not in names:
             raise RuntimeError("APK has no AndroidManifest.xml")
-        dex_files = sorted(n for n in names if n == "classes.dex" or
+        dex_names = sorted(n for n in names if n == "classes.dex" or
                            (n.startswith("classes") and n.endswith(".dex") and n[7:-4].isdigit()))
-        if not dex_files or "classes.dex" not in dex_files:
+        if not dex_names or "classes.dex" not in dex_names:
             raise RuntimeError("No primary classes.dex found")
-        if len(dex_files) != len(set(dex_files)):
-            raise RuntimeError("Duplicate DEX entries")
+        dex_reports = [inspect_dex(zf.read(name), name) for name in dex_names]
 
     badging = run(["aapt", "dump", "badging", str(apk)])
     package_line = next((x for x in badging.splitlines() if x.startswith("package:")), "")
     if not package_line or f"name='{args.expected_package}'" not in package_line:
         raise RuntimeError(f"Unexpected package; expected {args.expected_package}. Found: {package_line}")
     certs = run(["apksigner", "verify", "--print-certs", str(apk)])
-    # Decode only to a temporary directory; do not emit source or APK contents in the report.
     decode_dir = apk.parent / (apk.stem + ".inspection")
     if decode_dir.exists():
         shutil.rmtree(decode_dir)
@@ -69,8 +93,8 @@ def main() -> int:
                        if line.strip().startswith("targetSdkVersion:")), None)
     report = {
         "schema": REPORT_SCHEMA, "input_file": apk.name, "size_bytes": apk.stat().st_size,
-        "sha256": digest, "package": args.expected_package, "dex_entries": dex_files,
-        "dex_count": len(dex_files), "min_sdk": min_sdk, "target_sdk": target_sdk,
+        "sha256": digest, "package": args.expected_package, "dex_entries": dex_reports,
+        "dex_count": len(dex_reports), "min_sdk": min_sdk, "target_sdk": target_sdk,
         "aapt_package_line": package_line, "signing_certificate_report": certs.strip(),
         "inspection_only": True, "modified": False, "installable": False
     }
@@ -82,6 +106,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (RuntimeError, zipfile.BadZipFile, OSError) as exc:
+    except (RuntimeError, zipfile.BadZipFile, OSError, UnicodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         raise SystemExit(2)
