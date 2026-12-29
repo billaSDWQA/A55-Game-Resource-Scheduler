@@ -1,0 +1,66 @@
+name: Offline GameTools APK inspection
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Private GitHub Release tag containing the owner-supplied APK
+        required: true
+        type: string
+      asset_name:
+        description: Exact APK asset filename
+        required: true
+        default: GameTools_Dream.apk
+        type: string
+      expected_sha256:
+        description: Independently approved SHA-256 (64 hex characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install pinned Android platform tools
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+      - name: Install Apktool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
+      - name: Download owner-provided private release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+          ASSET: ${{ inputs.asset_name }}
+        run: |
+          mkdir -p input
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir input
+          test -s "input/$ASSET"
+      - name: Validate approved hash and inspect APK
+        env:
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
+          ASSET: ${{ inputs.asset_name }}
+        run: |
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "Invalid SHA-256 input"; exit 2; }
+          python tools/inspect_apk.py "input/$ASSET" --expected-sha256 "$EXPECTED_SHA256" --report build/apk-inspection.json
+      - name: Upload metadata-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametools-apk-inspection-report
+          path: build/apk-inspection.json
+          if-no-files-found: error
+          retention-days: 14
