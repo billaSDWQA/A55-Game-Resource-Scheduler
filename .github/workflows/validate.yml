@@ -1,0 +1,30 @@
+name: GRS validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python tools
+        run: python -m compileall -q tools tests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify proprietary binaries are not tracked
+        shell: bash
+        run: |
+          if git ls-files | grep -E '\.(apk|aab|jks|keystore|p12|pfx)$'; then
+            echo "::error::Proprietary APKs or signing material must not be committed."
+            exit 1
+          fi
