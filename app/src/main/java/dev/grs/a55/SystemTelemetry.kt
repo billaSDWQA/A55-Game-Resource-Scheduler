@@ -83,7 +83,14 @@ done
     fun read(): TelemetrySnapshot {
         val notes = mutableListOf<String>()
         val ordinary = readUnprivileged()
-        val needsRoot = !ordinary.contains("CPUFREQ ") || !ordinary.contains("GPUFREQ ") || ordinary.lineSequence().filter { it.startsWith("CPUFREQ ") }.any { it.split(Regex("\\s+")).size < 5 }
+        val needsRoot = !ordinary.contains("CPUFREQ ") || !ordinary.contains("GPUFREQ ") ||
+            ordinary.lineSequence().filter { it.startsWith("CPUFREQ ") }.any {
+                val fields = it.split(Regex("\\s+"))
+                fields.size < 5 || fields.getOrNull(3) == "-" || fields.getOrNull(4) == "-"
+            } ||
+            ordinary.lineSequence().filter { it.startsWith("GPUFREQ ") }.any {
+                it.split(Regex("\\s+")).getOrNull(3) == "-"
+            }
         val root = if (needsRoot && !rootAttempted) {
             rootAttempted = true
             runRootProbe()
