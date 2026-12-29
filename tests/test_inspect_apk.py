@@ -12,7 +12,7 @@ SPEC.loader.exec_module(mod)
 
 def make_minimal_dex():
     data = bytearray(112)
-    data[0:8] = b"dex\\n035\\0"
+    data[0:8] = b"dex" + bytes([10]) + b"035" + bytes([0])
     data[32:36] = (112).to_bytes(4, "little")
     data[36:40] = (112).to_bytes(4, "little")
     data[40:44] = (0x12345678).to_bytes(4, "little")
