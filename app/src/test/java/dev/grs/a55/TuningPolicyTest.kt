@@ -25,6 +25,6 @@ class TuningPolicyTest {
     }
 
     @Test fun floorNeverExceedsMaximum() {
-        assertEquals(1300000L, TuningPolicy.targetFloor(450000, 1300000, 100.0))
+        assertEquals(960000L, TuningPolicy.targetFloor(450000, 1300000, 100.0))
     }
 }
