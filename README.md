@@ -1,36 +1,55 @@
 # A55 Game Resource Scheduler (GRS)
 
-A research project for a Samsung Galaxy A55 companion scheduler and a **non-installable, test-only** analysis pipeline for Samsung GameTools.
+An Android companion app for foreground game classification and monitoring on Samsung Galaxy A55, plus an isolated, metadata-only Samsung GameTools APK inspection pipeline.
+
+## Current implementation
+
+- Android app module: Kotlin, minSdk 26, targetSdk 35.
+- User-started foreground service with persistent notification.
+- Foreground package detection using Android UsageStats events.
+- Game classification using `ApplicationInfo.CATEGORY_GAME`.
+- UI to grant Usage Access, start monitoring, and stop monitoring.
+- CI workflow builds a debug APK and uploads it as a short-lived artifact.
+- APK inspection tool validates package/version metadata, ZIP integrity, DEX headers/checksums, signing certificate information, and SDK metadata.
+
+## Important limitations
+
+- This first app build is a **monitor**, not a CPU/GPU tuner. It does not write sysfs nodes, change governors, force clocks, or claim to boost game performance.
+- Android Usage Access must be granted manually in system settings.
+- Game detection depends on the app's Android category and usage events. Samsung-specific game classification is not yet integrated; false negatives are possible.
+- CPU/GPU utilization and actual frequencies are not yet collected by this app.
+- The app has not yet been verified on a physical SM-A5560. CI build success is not device-test success.
 
 ## Safety boundary
 
-- Never replace, patch-install, or downgrade the system GameTools or Game Optimizing Service (GOS).
-- Never attempt to spoof Samsung signatures, caller identity, privileged permissions, or Binder trust.
-- Never disable Samsung thermal management or Verified Boot.
-- Modified APK output is **TEST_ONLY / NOT FOR INSTALLATION**.
-- The original Samsung APK must be supplied by the project owner. Never download it from the device or third-party mirrors.
-- CI performs no ADB, root, flashing, installation, or device deployment.
+- Never replace, patch-install, or downgrade system GameTools or Game Optimizing Service (GOS).
+- Never spoof Samsung signatures, caller identity, privileged permissions, or Binder trust.
+- Never disable Samsung thermal management, SELinux, Knox, or Verified Boot.
+- No root, ADB, flashing, installation, or device deployment is performed by CI.
+- Any modified proprietary APK is test-only and must never be installed as a system app.
 
-A modified APK cannot retain Samsung's original signing identity. Re-signing with a test key will not preserve privileged Binder access or OEM trust.
+A modified APK cannot retain Samsung's original signing identity. Re-signing with a test key does not preserve privileged Binder access or OEM trust.
 
-## Development checklist
+## Build
+
+The GitHub Actions workflow `.github/workflows/android-build.yml` builds `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. The resulting debug APK is uploaded as the `grs-debug-apk` artifact for seven days.
+
+## Next milestones
 
 1. [x] Repository foundation and safety boundaries.
-2. [x] Metadata-only APK inspector with ZIP integrity and DEX header/checksum validation.
-3. [x] Unit tests for DEX integrity checks and fail-closed behavior.
-4. [x] GitHub Actions source-validation workflow (latest run pending).
-5. [x] Manual private-release APK inspection workflow with SHA-256 approval gate.
-6. [ ] Validate inspection against the exact owner-supplied GameTools APK.
-7. [ ] Only then decide whether any offline DEX transformation is technically valid. Never bypass Samsung signing or Binder trust.
-8. [ ] Companion-app implementation and device validation using supported public APIs.
+2. [x] Metadata-only APK inspector and unit tests.
+3. [x] Foreground game monitor Android app skeleton.
+4. [x] Android CI build workflow.
+5. [ ] Confirm CI produces a valid debug APK.
+6. [ ] Add tests for foreground event parsing and classification.
+7. [ ] Validate Usage Access behavior on the physical SM-A5560.
+8. [ ] Add read-only CPU/GPU telemetry only after runtime node discovery and permission checks.
+9. [ ] Consider bounded, reversible tuning only where a supported and verified control interface exists.
+10. [ ] Inspect the exact owner-supplied GameTools APK separately; do not upload proprietary binaries to this public repository.
 
-## Current status
+## Proprietary APK handling
 
-Stage 1 is committed. Real APK transformation is blocked until the exact owner-supplied GameTools APK is provided and independently inspected. No APK binary is currently stored in this repository.
-
-## Input handling
-
-Keep the original APK outside Git, in a private local workspace, at `input/GameTools_Dream.apk`. The inspection pipeline must refuse to patch if the package, version, DEX structure, or approved SHA-256 differs from the reviewed input.
+The repository is public. Do not upload Samsung GameTools APKs, extracted DEX files, signing keys, or other proprietary binaries here. Any future inspection must use an appropriately private workspace and an owner-supplied APK with an independently approved SHA-256.
 
 ## License
 
