@@ -42,14 +42,14 @@ internal class RootTuningEngine {
             val base = cpuBaseline[policy] ?: continue
             val load = snapshot.cpuPolicyBusyPercent[policy]
             val target = TuningPolicy.targetFloor(base.first, base.second, load)
-            commands += "write_cpu $policy $target"
+            commands += "write_cpu $policy $target ${base.first}"
         }
 
         val gpu = gpuBaseline
         val gpuLoad = snapshot.gpuLoadPercent
         if (gpu != null && gpuLoad != null) {
             val target = TuningPolicy.targetFloor(gpu.first, gpu.second, gpuLoad)
-            commands += "write_gpu $target"
+            commands += "write_gpu $target ${gpu.first}"
         }
 
         if (commands.isEmpty()) return TuneResult(false, "沒有可用的 CPU/GPU 控制節點或負載資料")
@@ -69,8 +69,8 @@ internal class RootTuningEngine {
     fun restore(): TuneResult {
         if (!initialized) return TuneResult(true, "尚未修改任何節點")
         val commands = mutableListOf<String>()
-        cpuBaseline.forEach { (policy, pair) -> commands += "write_cpu $policy ${pair.first}" }
-        gpuBaseline?.let { commands += "write_gpu ${it.first}" }
+        cpuBaseline.forEach { (policy, pair) -> commands += "write_cpu $policy ${pair.first} ${pair.first}" }
+        gpuBaseline?.let { commands += "write_gpu ${it.first} ${it.first}" }
         if (commands.isEmpty()) {
             initialized = false
             return TuneResult(true, "沒有可還原節點")
@@ -135,20 +135,20 @@ uid=$(id -u)
 [ "$uid" = "0" ] || exit 41
 echo "ROOT_UID $uid"
 write_cpu() {
- p="$1"; target="$2"
+ p="$1"; target="$2"; floor="$3"
  case "$p" in policy0|policy4) ;; *) echo "VERIFY_FAIL invalid_policy"; return;; esac
  f="/sys/devices/system/cpu/cpufreq/$p/scaling_min_freq"
  m="/sys/devices/system/cpu/cpufreq/$p/scaling_max_freq"
  [ -w "$f" ] && [ -r "$m" ] || { echo "VERIFY_FAIL $p unavailable"; return; }
  max=$(cat "$m"); old=$(cat "$f")
- [ "$target" -ge "$old" ] || target="$old"
+ [ "$target" -ge "$floor" ] || target="$floor"
  [ "$target" -le "$max" ] || target="$max"
  echo "$target" > "$f"
  got=$(cat "$f")
  [ "$got" = "$target" ] && echo "VERIFY_OK $p=$got" || echo "VERIFY_FAIL $p expected=$target actual=$got"
 }
 write_gpu() {
- target="$1"
+ target="$1"; floor="$2"
  f=$(find /sys -type f -name gpu_min_clock 2>/dev/null | head -n 1)
  [ -n "$f" ] && [ -w "$f" ] || { echo "VERIFY_FAIL gpu_min_clock unavailable"; return; }
  m="${f%gpu_min_clock}gpu_max_clock"
