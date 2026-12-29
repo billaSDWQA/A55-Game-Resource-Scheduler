@@ -35,7 +35,7 @@ A modified APK cannot retain Samsung's original signing identity. Re-signing wit
 
 ## Build
 
-The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. GRS v0.3.1 build run #37 passed and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `3c86913b7711122d8a38cb12e1b2b7d7198540d7b1acd084a799fe7cc226be91`). The extracted APK is 840,117 bytes with SHA-256 `d0e981b5b5ef24770779f768a15a6cf08f0d19e7736309e64217f3fc6eec05d1`; APK ZIP integrity check passed. Artifact retention is seven days. CI success confirms unit tests, compilation, and packaging—not physical-device behavior.
+The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. GRS v0.3.1 build run #42 passed (`:app:testDebugUnitTest` and `:app:assembleDebug`) and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `f807b2d88480f2717fc17755d5bc1ba98cbde20a4d4d1f51cc86305ac7f38bae`). The extracted APK is 839,677 bytes with SHA-256 `14e4beacdd3f0885f3f668e03d70bb56b54ef5ad4b258a529d1b508de4a6a621`; APK ZIP integrity check passed. Artifact retention is seven days. CI success confirms unit tests, compilation, and packaging—not physical-device behavior.
 
 ## Next milestones
 
@@ -45,7 +45,7 @@ The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebu
 4. [x] Android CI build workflow.
 5. [x] CI successfully assembled the initial debug APK (run #3, commit `74f77a4`).
 6. [x] Extract foreground event state tracking and add unit tests for event ordering, app switching, background events, and game category.
-7. [x] Add read-only CPU utilization and CPU/GPU sysfs telemetry probe with optional root read access.
+7. [x] Add root-only CPU/GPU sysfs telemetry probe with explicit UID 0 verification and no unprivileged fallback.
 8. [x] Add per-cluster CPU load mapping and compare current frequency with the discovered maximum.
 9. [x] Add bounded high-load/low-frequency diagnostic flags and unit tests for counter math, GPU load formats, and CPU-list parsing.
 10. [ ] Validate Usage Access and every telemetry node on the physical SM-A5560 under idle, game, and thermal load.
