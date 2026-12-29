@@ -32,7 +32,8 @@ class MainActivity : Activity() {
                 isGame -> "前景遊戲：$pkg"
                 else -> "前景應用程式：$pkg\nAndroid 未將它分類為 GAME"
             }
-            status.text = "GRS 0.1.0\n\n$detail\n\n模式：前景分類監控\nCPU/GPU 調頻：尚未啟用（不寫入系統節點）"
+            val telemetry = prefs.getString("telemetry_text", "等待第一次讀取…") ?: "等待第一次讀取…"
+            status.text = "GRS 0.2.0\n\n$detail\n\n唯讀硬體監控\n$telemetry\n調頻控制：尚未啟用"
             handler.postDelayed(this, 1000)
         }
     }
