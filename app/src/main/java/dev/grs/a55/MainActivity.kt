@@ -34,7 +34,9 @@ class MainActivity : Activity() {
                 else -> "前景應用程式：$pkg\nAndroid 未將它分類為 GAME"
             }
             val telemetry = prefs.getString("telemetry_text", "等待第一次讀取…") ?: "等待第一次讀取…"
-            status.text = "GRS 0.3.1\n\n$detail\n\nRoot 唯讀硬體監控（需在 KernelSU/Magisk 授權）\n$telemetry\n調頻控制：尚未啟用"
+            val tuning = prefs.getString("tuning_status", "動態調度關閉") ?: "動態調度關閉"
+            val enabled = prefs.getBoolean("tuning_enabled", false)
+            status.text = "GRS 0.4.0\n\n$detail\n\nRoot 硬體監控\n$telemetry\n\n動態調度：${if (enabled) "已啟用" else "已關閉"}\n$tuning"
             handler.postDelayed(this, 1000)
         }
     }
@@ -57,6 +59,16 @@ class MainActivity : Activity() {
         root.addView(Button(this).apply {
             text = "啟動監控"
             setOnClickListener { startMonitor() }
+        })
+        root.addView(Button(this).apply {
+            text = "啟用／停用 Root 動態調度"
+            setOnClickListener {
+                val prefs = getSharedPreferences(GameMonitorService.PREFS, Context.MODE_PRIVATE)
+                val next = !prefs.getBoolean("tuning_enabled", false)
+                prefs.edit().putBoolean("tuning_enabled", next)
+                    .putString("tuning_status", if (next) "等待 Root 調度初始化" else "正在還原基準頻率").apply()
+                if (!prefs.getBoolean("monitor_running", false) && next) startMonitor()
+            }
         })
         root.addView(Button(this).apply {
             text = "停止監控"
