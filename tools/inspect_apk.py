@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Metadata-only APK inspection. Never modifies or installs the input APK."""
 from __future__ import annotations
-import argparse, hashlib, json, shutil, subprocess, sys, zipfile, zlib
+import argparse, hashlib, json, re, shutil, subprocess, sys, zipfile, zlib
 from pathlib import Path
 
 EXPECTED_PACKAGE = "com.samsung.android.game.gametools"
@@ -40,6 +40,20 @@ def inspect_dex(data: bytes, name: str) -> dict:
     return {"name": name, "version": version, "size_bytes": len(data),
             "header_size": header_size, "integrity": "valid"}
 
+def parse_package_metadata(badging: str, expected_package: str) -> dict:
+    line = next((x for x in badging.splitlines() if x.startswith("package:")), "")
+    match = re.search(r"name='([^']+)'", line)
+    if not match or match.group(1) != expected_package:
+        raise RuntimeError(f"Unexpected package; expected {expected_package}. Found: {line}")
+    code = re.search(r"versionCode='([^']*)'", line)
+    name = re.search(r"versionName='([^']*)'", line)
+    return {
+        "package": match.group(1),
+        "version_code": code.group(1) if code else None,
+        "version_name": name.group(1) if name else None,
+        "aapt_package_line": line,
+    }
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("apk", type=Path)
@@ -75,9 +89,7 @@ def main() -> int:
         dex_reports = [inspect_dex(zf.read(name), name) for name in dex_names]
 
     badging = run(["aapt", "dump", "badging", str(apk)])
-    package_line = next((x for x in badging.splitlines() if x.startswith("package:")), "")
-    if not package_line or f"name='{args.expected_package}'" not in package_line:
-        raise RuntimeError(f"Unexpected package; expected {args.expected_package}. Found: {package_line}")
+    package_metadata = parse_package_metadata(badging, args.expected_package)
     certs = run(["apksigner", "verify", "--print-certs", str(apk)])
     decode_dir = apk.parent / (apk.stem + ".inspection")
     if decode_dir.exists():
@@ -93,9 +105,9 @@ def main() -> int:
                        if line.strip().startswith("targetSdkVersion:")), None)
     report = {
         "schema": REPORT_SCHEMA, "input_file": apk.name, "size_bytes": apk.stat().st_size,
-        "sha256": digest, "package": args.expected_package, "dex_entries": dex_reports,
+        "sha256": digest, **package_metadata, "dex_entries": dex_reports,
         "dex_count": len(dex_reports), "min_sdk": min_sdk, "target_sdk": target_sdk,
-        "aapt_package_line": package_line, "signing_certificate_report": certs.strip(),
+        "signing_certificate_report": certs.strip(),
         "inspection_only": True, "modified": False, "installable": False
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)
