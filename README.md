@@ -16,11 +16,13 @@ A modified APK cannot retain Samsung's original signing identity. Re-signing wit
 ## Development checklist
 
 1. [x] Repository foundation and safety boundaries.
-2. [ ] Reproducible offline APK inspection: SHA-256, manifest, DEX inventory, package/version, minSdk and signing certificate.
-3. [ ] Fail-closed patch validation: exact target version, method descriptor, unique anchor, register use, and DEX layout.
-4. [ ] Build validation: pinned Android SDK / Build Tools, D8, Apktool, zipalign, apksigner.
-5. [ ] CI evidence: logs, hashes, certificate comparison, machine-readable report; never publish the proprietary source APK.
-6. [ ] Companion-app path using public Android APIs and user-granted permissions.
+2. [x] Metadata-only APK inspector with ZIP integrity and DEX header/checksum validation.
+3. [x] Unit tests for DEX integrity checks and fail-closed behavior.
+4. [x] GitHub Actions source-validation workflow (latest run pending).
+5. [x] Manual private-release APK inspection workflow with SHA-256 approval gate.
+6. [ ] Validate inspection against the exact owner-supplied GameTools APK.
+7. [ ] Only then decide whether any offline DEX transformation is technically valid. Never bypass Samsung signing or Binder trust.
+8. [ ] Companion-app implementation and device validation using supported public APIs.
 
 ## Current status
 
