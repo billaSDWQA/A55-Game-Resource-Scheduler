@@ -27,6 +27,7 @@ data class TelemetrySnapshot(
 /** Read-only telemetry. Never writes sysfs nodes or changes clock policy. */
 object SystemTelemetry {
     private var previousCpu: Pair<Long, Long>? = null
+    private var rootDenied = false
 
     private const val ROOT_SCRIPT = """
 if [ -r /proc/stat ]; then
@@ -58,8 +59,9 @@ done
 
     fun read(): TelemetrySnapshot {
         val notes = mutableListOf<String>()
-        val root = runRootProbe()
-        val raw = root ?: readUnprivileged()
+        val userRaw = readUnprivileged()
+        val root = if (!rootDenied && (!userRaw.contains("CPUFREQ ") || !userRaw.contains("GPUFREQ "))) runRootProbe().also { if (it == null) rootDenied = true } else null
+        val raw = root ?: userRaw
         val cpuFreq = linkedMapOf<String, Long>()
         var cpuStat: Pair<Long, Long>? = null
         var gpuName: String? = null
