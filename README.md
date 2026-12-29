@@ -33,7 +33,7 @@ A modified APK cannot retain Samsung's original signing identity. Re-signing wit
 
 ## Build
 
-The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. Run #18 passed and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `66f083031aa6e1f928f70121cd04c5626be8e887cf52b7739901bb77f785b137`). The extracted APK is 830,177 bytes with SHA-256 `b37dccd3824ab43b1a35e1b781e297038fd61bf2ee0c2031246dfb0d98923128`; it contains AndroidManifest.xml and three DEX files. Artifact retention is seven days. This confirms tests/build/package steps, not physical-device behavior.
+The GitHub Actions workflow runs `:app:testDebugUnitTest` and `:app:assembleDebug` on Ubuntu 24.04 with JDK 17 and Android SDK 35. Run #22 passed and uploaded `grs-debug-apk` (artifact ZIP SHA-256 `5639e0d0945878a511e92bad8f2c0834410e913a96396a1d392ba93b11487717`). The extracted v0.2.1 APK is 830,173 bytes with SHA-256 `167c76baa1051d449ccee299eac75d9ba51edfeb624f02cb9577a78fbc8cd504`; it contains AndroidManifest.xml and three DEX files. Artifact retention is seven days. This confirms tests/build/package steps, not physical-device behavior.
 
 ## Next milestones
 
