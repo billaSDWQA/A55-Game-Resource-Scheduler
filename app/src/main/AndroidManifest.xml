@@ -17,6 +17,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".PanelActivity"
+            android:exported="true" />
+        <activity-alias
+            android:name=".GameBoosterPanelEntry"
+            android:targetActivity=".PanelActivity"
+            android:label="A55 遊戲面板控制"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <service
             android:name=".GameMonitorService"
             android:exported="false"
